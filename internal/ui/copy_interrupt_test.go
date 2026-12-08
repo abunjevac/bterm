@@ -49,3 +49,25 @@ func TestCopyOrInterruptNilTerminal(t *testing.T) {
 
 	require.False(t, copyOrInterrupt(nil))
 }
+
+func TestForwardImagePaste(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		term    *fakeCopyTerminal
+		wantFed string
+	}{
+		{"kitty mode sends kitty ctrl+v", &fakeCopyTerminal{kitty: true}, "\x1b[118;5u"},
+		{"legacy mode sends control byte", &fakeCopyTerminal{}, "\x16"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			forwardImagePaste(tt.term)
+			require.Equal(t, tt.wantFed, string(tt.term.fed))
+		})
+	}
+}

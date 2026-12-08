@@ -24,11 +24,23 @@ var bracketedNewline = []byte("\x1b[200~\n\x1b[201~") //nolint:gochecknoglobals
 // ctrlCKitty is Ctrl+C as a kitty keyboard protocol sequence (CSI 99;5 u).
 const ctrlCKitty = "\x1b[99;5u"
 
+// ctrlVKitty is Ctrl+V as a kitty keyboard protocol sequence (CSI 118;5 u).
+const ctrlVKitty = "\x1b[118;5u"
+
+// ctrlVLegacy is Ctrl+V as a plain control byte.
+const ctrlVLegacy = "\x16"
+
 // copyInterruptTerminal is what copyOrInterrupt needs from a terminal.
 type copyInterruptTerminal interface {
 	selectionTerminal
 	kittyDisambiguateTerminal
 	Copy()
+	FeedChild(data []byte)
+}
+
+// imagePasteTerminal is what forwardImagePaste needs from a terminal.
+type imagePasteTerminal interface {
+	kittyDisambiguateTerminal
 	FeedChild(data []byte)
 }
 
@@ -328,12 +340,42 @@ func (pa *paneArea) pasteToFocused() bool {
 	// Different applications report text with different MIME types
 	// (text/plain, text/plain;charset=utf-8, UTF8_STRING, etc.)
 	if !clipboardHasText(clip) {
+		// Programs such as Claude Code read an image from the clipboard
+		// themselves when they receive Ctrl+V, so forward that keystroke.
+		if clipboardHasImage(clip) {
+			if it, ok := t.(imagePasteTerminal); ok {
+				forwardImagePaste(it)
+			}
+		}
+
 		return false
 	}
 
 	t.Paste()
 
 	return true
+}
+
+// forwardImagePaste sends Ctrl+V to the program, in the encoding it asked for.
+func forwardImagePaste(t imagePasteTerminal) {
+	if t.KittyDisambiguate() {
+		t.FeedChild([]byte(ctrlVKitty))
+
+		return
+	}
+
+	t.FeedChild([]byte(ctrlVLegacy))
+}
+
+// clipboardHasImage reports whether the clipboard offers any image format.
+func clipboardHasImage(clip *gdk.Clipboard) bool {
+	for _, mime := range clip.Formats().MIMETypes() {
+		if strings.HasPrefix(mime, "image/") {
+			return true
+		}
+	}
+
+	return false
 }
 
 // clipboardHasText reports whether the clipboard offers any text-like format.
