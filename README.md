@@ -208,7 +208,8 @@ All bindings are configurable in `~/.config/bterm/keymap.toml`. The current set 
 
 | Shortcut                         | Action |
 |----------------------------------|--------|
-| `Ctrl+Shift+C` / `Ctrl+Insert`   | Copy   |
+| `Ctrl+Shift+C`                   | Copy   |
+| `Ctrl+Insert`                    | Copy; with no selection, sends Ctrl+C to programs using the kitty keyboard protocol (e.g. Claude Code copies its own selection) |
 | `Ctrl+Shift+V` / `Shift+Insert`  | Paste  |
 
 ### Font

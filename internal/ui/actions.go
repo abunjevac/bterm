@@ -21,6 +21,17 @@ import (
 // treat the same as a plain Enter outside of a paste block.
 var bracketedNewline = []byte("\x1b[200~\n\x1b[201~") //nolint:gochecknoglobals
 
+// ctrlCKitty is Ctrl+C as a kitty keyboard protocol sequence (CSI 99;5 u).
+const ctrlCKitty = "\x1b[99;5u"
+
+// copyInterruptTerminal is what copyOrInterrupt needs from a terminal.
+type copyInterruptTerminal interface {
+	selectionTerminal
+	kittyDisambiguateTerminal
+	Copy()
+	FeedChild(data []byte)
+}
+
 type clearTerminal interface {
 	Clear()
 }
@@ -194,6 +205,12 @@ func (w *window) dispatchPane(pa *paneArea, a keymap.Action) { //nolint:cyclop
 
 			w.toast.show("⧉ Copied")
 		}
+	case keymap.ActionCopyOrInterrupt:
+		if pa.copyOrInterruptFocused() {
+			w.reownClipboard()
+
+			w.toast.show("⧉ Copied")
+		}
 	case keymap.ActionPaste:
 		if pa.pasteToFocused() {
 			w.toast.show("⧉ Pasted")
@@ -256,6 +273,40 @@ func (pa *paneArea) copyFromFocused() bool {
 	t.Copy()
 
 	return true
+}
+
+// copyOrInterrupt copies the terminal's own selection when there is one and
+// reports true. Otherwise, when the program enabled the kitty keyboard
+// protocol disambiguate mode, it sends Ctrl+C so the program can copy a
+// selection it owns itself (Claude Code draws its own, as it captures the
+// mouse); bterm cannot see such a selection. Returns false when nothing was
+// copied by bterm.
+func copyOrInterrupt(t copyInterruptTerminal) bool {
+	if t == nil {
+		return false
+	}
+
+	if t.HasSelection() {
+		t.Copy()
+
+		return true
+	}
+
+	if t.KittyDisambiguate() {
+		t.FeedChild([]byte(ctrlCKitty))
+	}
+
+	return false
+}
+
+// copyOrInterruptFocused runs copyOrInterrupt on the focused terminal.
+func (pa *paneArea) copyOrInterruptFocused() bool {
+	t, ok := pa.focusedTerminal().(copyInterruptTerminal)
+	if !ok {
+		return false
+	}
+
+	return copyOrInterrupt(t)
 }
 
 // pasteToFocused pastes clipboard contents into the focused terminal.

@@ -167,7 +167,7 @@ func shortcutGroup(action keymap.Action) string {
 		keymap.ActionFocusLeft, keymap.ActionFocusRight, keymap.ActionFocusUp,
 		keymap.ActionFocusDown, keymap.ActionClosePane:
 		return "Panes"
-	case keymap.ActionCopy, keymap.ActionPaste:
+	case keymap.ActionCopy, keymap.ActionCopyOrInterrupt, keymap.ActionPaste:
 		return "Clipboard"
 	case keymap.ActionFontInc, keymap.ActionFontDec, keymap.ActionFontReset:
 		return "Appearance"

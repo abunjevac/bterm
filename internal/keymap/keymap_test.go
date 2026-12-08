@@ -92,7 +92,7 @@ func TestDefaultLayout(t *testing.T) {
 	require.Equal(t, keymap.ActionSplitLeftRight, layout.Lookup("ctrl+shift+o"))
 	require.Equal(t, keymap.ActionSplitTopBottom, layout.Lookup("ctrl+shift+e"))
 	require.Equal(t, keymap.ActionCopy, layout.Lookup("ctrl+shift+c"))
-	require.Equal(t, keymap.ActionCopy, layout.Lookup("ctrl+insert"))
+	require.Equal(t, keymap.ActionCopyOrInterrupt, layout.Lookup("ctrl+insert"))
 	require.Equal(t, keymap.ActionPaste, layout.Lookup("ctrl+shift+v"))
 	require.Equal(t, keymap.ActionPaste, layout.Lookup("shift+insert"))
 	require.Equal(t, keymap.ActionTab1, layout.Lookup("alt+1"))

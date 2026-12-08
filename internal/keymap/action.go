@@ -21,6 +21,7 @@ const (
 	ActionClosePane
 	ActionCloseTab
 	ActionCopy
+	ActionCopyOrInterrupt
 	ActionPaste
 	ActionClear
 	ActionReset
@@ -69,6 +70,7 @@ var actionNames = map[Action]string{
 	ActionClosePane:        "close_pane",
 	ActionCloseTab:         "close_tab",
 	ActionCopy:             "copy",
+	ActionCopyOrInterrupt:  "copy_or_interrupt",
 	ActionPaste:            "paste",
 	ActionClear:            "clear",
 	ActionReset:            "reset",
